@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashnote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: #ffffff;
+  color: #37352f;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(45, 170, 219, 0.15); }
+
+/* ─── Layout ────────────────────────────────────────────────── */
+.app { display: flex; height: 100vh; }
+
+/* ─── Sidebar ───────────────────────────────────────────────── */
+.sidebar {
+  width: 240px; min-width: 240px;
+  background: #fbfbfa;
+  border-right: 1px solid rgba(55,53,47,0.09);
+  display: flex; flex-direction: column;
+  padding: 16px 12px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.sidebar-brand {
+  padding: 8px 12px; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sidebar-brand .icon { font-size: 18px; }
+.sidebar-brand .name { font-size: 14px; font-weight: 600; color: #37352f; }
+
+.sidebar-section {
+  font-size: 11px; font-weight: 500; color: #9b9a97;
+  padding: 16px 12px 6px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sidebar-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 6px;
+  cursor: pointer; font-size: 14px; color: #6f6e69;
+  transition: background 0.15s ease;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.sidebar-item:hover { background: rgba(55,53,47,0.04); }
+.sidebar-item.active { background: rgba(55,53,47,0.08); color: #37352f; font-weight: 500; }
+.sidebar-item .emoji { font-size: 14px; width: 20px; text-align: center; flex-shrink: 0; }
+.sidebar-item .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sidebar-divider { height: 1px; background: rgba(55,53,47,0.09); margin: 8px 12px; }
+
+.sidebar-history { flex: 1; overflow-y: auto; }
+.sidebar-history::-webkit-scrollbar { width: 3px; }
+.sidebar-history::-webkit-scrollbar-thumb { background: rgba(55,53,47,0.12); border-radius: 3px; }
+
+.sidebar-footer {
+  padding: 12px; border-top: 1px solid rgba(55,53,47,0.09);
+  margin-top: 8px;
+}
+.sidebar-footer .meta { font-size: 11px; color: #9b9a97; }
+
+/* ─── Main ──────────────────────────────────────────────────── */
+.main {
+  flex: 1; display: flex; flex-direction: column;
+  overflow: hidden; background: #ffffff;
+}
+
+/* ─── Toolbar ───────────────────────────────────────────────── */
+.toolbar {
+  padding: 10px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(55,53,47,0.06);
+  min-height: 44px;
+}
+.toolbar .breadcrumb { font-size: 12px; color: #9b9a97; }
+.toolbar .breadcrumb span { color: #37352f; font-weight: 500; }
+
+.btn-text {
+  background: none; border: none; font-size: 13px; color: #6f6e69;
+  cursor: pointer; padding: 4px 10px; border-radius: 4px;
+  transition: background 0.15s;
+  font-family: inherit;
+}
+.btn-text:hover { background: rgba(55,53,47,0.06); }
+
+/* ─── Content ───────────────────────────────────────────────── */
+.content {
+  flex: 1; overflow-y: auto; padding: 48px;
+}
+.content::-webkit-scrollbar { width: 6px; }
+.content::-webkit-scrollbar-thumb { background: rgba(55,53,47,0.1); border-radius: 6px; }
+
+.content-inner { max-width: 780px; margin: 0 auto; }
+
+/* ─── Page Header ───────────────────────────────────────────── */
+.page-icon { font-size: 48px; margin-bottom: 12px; }
+.page-title {
+  font-size: 32px; font-weight: 600; color: #37352f;
+  line-height: 1.2; margin-bottom: 4px;
+}
+.page-meta { font-size: 13px; color: #9b9a97; margin-bottom: 32px; }
+
+/* ─── Content Blocks ────────────────────────────────────────── */
+.block {
+  padding: 4px 0;
+  border-radius: 4px;
+  transition: background 0.1s;
+}
+.block:hover { background: rgba(55,53,47,0.02); }
+
+.block-heading {
+  font-size: 18px; font-weight: 600; color: #37352f;
+  padding: 16px 0 4px; margin-top: 8px;
+}
+
+.block-text {
+  font-size: 15px; color: #37352f; line-height: 1.7;
+  padding: 3px 0;
+}
+
+.block-callout {
+  padding: 16px 16px 16px 20px;
+  background: #f7f6f3; border-radius: 6px;
+  display: flex; gap: 12px; align-items: flex-start;
+  margin: 8px 0;
+}
+.block-callout .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.block-callout .callout-text { font-size: 14px; color: #37352f; line-height: 1.6; }
+
+/* ─── Conversation Blocks ───────────────────────────────────── */
+.convo-block { margin: 12px 0; }
+.convo-speaker {
+  font-size: 13px; font-weight: 600; color: #37352f;
+  margin-bottom: 2px;
+}
+.convo-speaker.speaker-a { color: #37352f; }
+.convo-speaker.speaker-b { color: #2f80ed; }
+.convo-text {
+  font-size: 15px; color: #37352f; line-height: 1.7;
+  padding-left: 0;
+}
+
+/* ─── Divider ───────────────────────────────────────────────── */
+.content-divider {
+  height: 1px; background: rgba(55,53,47,0.09);
+  margin: 24px 0;
+}
+
+/* ─── Player Footer ─────────────────────────────────────────── */
+.player-footer {
+  padding: 12px 48px;
+  border-top: 1px solid rgba(55,53,47,0.09);
+  background: #fbfbfa;
+  display: flex; align-items: center; gap: 16px;
+}
+
+.btn-play-sm {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #37352f; border: none; color: #fff;
+  font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.15s;
+  flex-shrink: 0;
+}
+.btn-play-sm:hover { opacity: 0.8; }
+.btn-play-sm:disabled { opacity: 0.2; cursor: default; }
+
+.player-info { flex: 1; min-width: 0; }
+.player-track { font-size: 13px; font-weight: 500; color: #37352f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-status { font-size: 11px; color: #9b9a97; margin-top: 2px; }
+.player-progress { margin-top: 6px; height: 3px; background: rgba(55,53,47,0.09); border-radius: 3px; overflow: hidden; }
+.player-progress-fill { height: 100%; width: 0%; background: #37352f; border-radius: 3px; transition: width 0.3s; }
+
+/* ─── Upload Modal ──────────────────────────────────────────── */
+.upload-overlay {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(255,255,255,0.85);
+  align-items: center; justify-content: center;
+}
+.upload-overlay.active { display: flex; }
+
+.upload-card {
+  width: 420px; padding: 40px;
+  background: #ffffff; border-radius: 12px;
+  border: 1px solid rgba(55,53,47,0.09);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  text-align: center;
+}
+.upload-card h3 { font-size: 18px; font-weight: 600; color: #37352f; margin-bottom: 8px; }
+.upload-card p { font-size: 13px; color: #9b9a97; margin-bottom: 24px; }
+.upload-card input[type="file"] { display: none; }
+
+.btn-primary {
+  display: inline-block; padding: 8px 20px;
+  background: #2f80ed; color: #fff; border: none;
+  border-radius: 6px; font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: inherit;
+  transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.85; }
+
+.btn-cancel {
+  display: inline-block; padding: 8px 20px; margin-left: 8px;
+  background: none; color: #6f6e69;
+  border: 1px solid rgba(55,53,47,0.15);
+  border-radius: 6px; font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: inherit;
+  transition: background 0.15s;
+}
+.btn-cancel:hover { background: rgba(55,53,47,0.04); }
+
+/* ─── Empty State ───────────────────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 80px 0;
+  color: #9b9a97;
+}
+.empty-state .icon { font-size: 40px; margin-bottom: 16px; opacity: 0.6; }
+.empty-state p { font-size: 14px; max-width: 320px; margin: 0 auto; line-height: 1.6; }
+.empty-state .hint { font-size: 12px; color: #c4c4c0; margin-top: 12px; }
+
+/* ─── Processing Trace ──────────────────────────────────────── */
+.trace-step {
+  font-size: 13px; color: #9b9a97; padding: 4px 0;
+  opacity: 0; animation: fadeUp 0.4s ease forwards;
+}
+.trace-step::before { content: '→ '; color: #2f80ed; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Typing Cursor ─────────────────────────────────────────── */
+.typing-cursor {
+  display: inline-block; width: 2px; height: 1em;
+  background: #37352f; margin-left: 1px;
+  animation: cursorBlink 1s step-end infinite;
+  vertical-align: text-bottom;
+}
+@keyframes cursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<!-- Upload Modal -->
+<div class="upload-overlay" id="uploadOverlay">
+  <div class="upload-card">
+    <h3>Upload Document</h3>
+    <p>Select a PDF file to convert into a podcast</p>
+    <input type="file" id="fileInput" accept=".pdf" onchange="handleUpload(this)">
+    <label class="btn-primary" for="fileInput">Choose PDF</label>
+    <button class="btn-cancel" onclick="closeUpload()">Cancel</button>
+  </div>
+</div>
+
+<!-- App -->
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="icon">🎙</span>
+      <span class="name">Flashnote</span>
+    </div>
+
+    <button class="sidebar-item" onclick="openUpload()">
+      <span class="emoji">＋</span>
+      <span class="label">New document</span>
+    </button>
+
+    <div class="sidebar-section">Documents</div>
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-history" id="historyList"></div>
+
+    <div class="sidebar-footer">
+      <div class="meta">LLaMA · Groq + ElevenLabs</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="toolbar">
+      <div class="breadcrumb">Flashnote / <span id="breadcrumbTitle">Documents</span></div>
+    </div>
+
+    <div class="content" id="contentArea">
+      <div class="content-inner" id="contentInner">
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState">
+          <div class="icon">📝</div>
+          <p>Select a document from the sidebar or upload a new PDF to generate an AI podcast script.</p>
+          <div class="hint">Your documents will appear here</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-footer">
+      <button class="btn-play-sm" id="btnPlay" disabled onclick="togglePlay()">▶</button>
+      <div class="player-info">
+        <div class="player-track" id="trackName">No document selected</div>
+        <div class="player-status" id="trackStatus">Select a document to listen</div>
+        <div class="player-progress"><div class="player-progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ──────────────────────────────────────────────────────────────────
+let documents = [];
+let selectedDoc = null;
+
+const audio = new Audio();
+
+// ─── Init ───────────────────────────────────────────────────────────────────
+async function init() {
+  const res = await fetch('/api/documents');
+  documents = await res.json();
+  renderHistory();
+}
+
+// ─── Sidebar History ────────────────────────────────────────────────────────
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  el.innerHTML = '';
+  documents.forEach(doc => {
+    const btn = document.createElement('button');
+    btn.className = 'sidebar-item' + (selectedDoc && selectedDoc.id === doc.id ? ' active' : '');
+    btn.innerHTML = `<span class="emoji">📄</span><span class="label">${doc.filename.replace('.pdf', '')}</span>`;
+    btn.onclick = () => selectDocument(doc);
+    el.appendChild(btn);
+  });
+}
+
+// ─── Document Selection ─────────────────────────────────────────────────────
+function selectDocument(doc) {
+  selectedDoc = doc;
+  renderHistory();
+
+  document.getElementById('emptyState')?.remove();
+  document.getElementById('breadcrumbTitle').textContent = doc.filename.replace('.pdf', '');
+  document.getElementById('trackName').textContent = doc.filename;
+
+  audio.pause();
+  audio.currentTime = 0;
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('btnPlay').textContent = '▶';
+
+  if (doc.status === 'ready') {
+    audio.src = `/api/audio/${doc.id}`;
+    document.getElementById('trackStatus').textContent = 'Ready to play';
+    document.getElementById('btnPlay').disabled = false;
+  } else {
+    audio.src = '';
+    document.getElementById('trackStatus').textContent = doc.status === 'failed' ? 'Audio generation failed' : 'Audio not ready';
+    document.getElementById('btnPlay').disabled = true;
+  }
+
+  const inner = document.getElementById('contentInner');
+  inner.innerHTML = '';
+
+  // Page icon + title
+  const icon = document.createElement('div');
+  icon.className = 'page-icon';
+  icon.textContent = '🎙';
+  inner.appendChild(icon);
+
+  const title = document.createElement('div');
+  title.className = 'page-title';
+  title.textContent = doc.filename.replace('.pdf', '');
+  inner.appendChild(title);
+
+  const meta = document.createElement('div');
+  meta.className = 'page-meta';
+  meta.textContent = `Generated on ${doc.date}`;
+  inner.appendChild(meta);
+
+  // Callout
+  const callout = document.createElement('div');
+  callout.className = 'block-callout';
+  callout.innerHTML = `<span class="callout-icon">💡</span><span class="callout-text">This podcast script was generated from the uploaded PDF using AI summarization and dialogue synthesis.</span>`;
+  inner.appendChild(callout);
+
+  const divider = document.createElement('div');
+  divider.className = 'content-divider';
+  inner.appendChild(divider);
+
+  // Heading
+  const heading = document.createElement('div');
+  heading.className = 'block-heading';
+  heading.textContent = 'Podcast Script';
+  inner.appendChild(heading);
+
+  // Parse and render conversation blocks
+  const container = document.createElement('div');
+  container.id = 'scriptContainer';
+  inner.appendChild(container);
+
+  streamConversation(doc.summary, container);
+
+  // Scroll to top
+  document.getElementById('contentArea').scrollTop = 0;
+}
+
+// ─── Streaming Conversation ─────────────────────────────────────────────────
+function streamConversation(text, container) {
+  const blocks = parseConversation(text);
+  let blockIdx = 0;
+
+  function renderNextBlock() {
+    if (blockIdx >= blocks.length) return;
+    const block = blocks[blockIdx];
+    blockIdx++;
+
+    const convo = document.createElement('div');
+    convo.className = 'convo-block';
+
+    const speaker = document.createElement('div');
+    speaker.className = 'convo-speaker ' + (block.speaker === 'A' ? 'speaker-a' : 'speaker-b');
+    speaker.textContent = block.speaker === 'A' ? 'Speaker 1' : 'Speaker 2';
+    convo.appendChild(speaker);
+
+    const textEl = document.createElement('div');
+    textEl.className = 'convo-text';
+    convo.appendChild(textEl);
+
+    container.appendChild(convo);
+
+    // Type out the text
+    let charIdx = 0;
+    function typeChar() {
+      if (charIdx < block.text.length) {
+        const step = Math.min(Math.floor(Math.random() * 3) + 1, block.text.length - charIdx);
+        textEl.textContent = block.text.substring(0, charIdx + step);
+        charIdx += step;
+        setTimeout(typeChar, 6);
+      } else {
+        textEl.textContent = block.text;
+        setTimeout(renderNextBlock, 100);
+      }
+    }
+    typeChar();
+  }
+  renderNextBlock();
+}
+
+function parseConversation(text) {
+  const blocks = [];
+  const parts = text.split(/\n\n/);
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if (trimmed.startsWith('SPEAKER_A:')) {
+      blocks.push({ speaker: 'A', text: trimmed.replace('SPEAKER_A:', '').trim() });
+    } else if (trimmed.startsWith('SPEAKER_B:')) {
+      blocks.push({ speaker: 'B', text: trimmed.replace('SPEAKER_B:', '').trim() });
+    } else {
+      blocks.push({ speaker: 'A', text: trimmed });
+    }
+  }
+  return blocks;
+}
+
+// ─── Upload ─────────────────────────────────────────────────────────────────
+function openUpload() { document.getElementById('uploadOverlay').classList.add('active'); }
+function closeUpload() { document.getElementById('uploadOverlay').classList.remove('active'); }
+
+async function handleUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  closeUpload();
+
+  document.getElementById('breadcrumbTitle').textContent = file.name.replace('.pdf', '');
+
+  const inner = document.getElementById('contentInner');
+  inner.innerHTML = '';
+
+  const icon = document.createElement('div');
+  icon.className = 'page-icon';
+  icon.textContent = '⏳';
+  inner.appendChild(icon);
+
+  const title = document.createElement('div');
+  title.className = 'page-title';
+  title.textContent = file.name.replace('.pdf', '');
+  inner.appendChild(title);
+
+  const meta = document.createElement('div');
+  meta.className = 'page-meta';
+  meta.textContent = 'Processing…';
+  inner.appendChild(meta);
+
+  const divider = document.createElement('div');
+  divider.className = 'content-divider';
+  inner.appendChild(divider);
+
+  // Thinking trace
+  const trace = document.createElement('div');
+  inner.appendChild(trace);
+
+  const steps = [
+    'Extracting text from PDF…',
+    'Chunking content for analysis…',
+    'Running LLaMA 3.3 summarization…',
+    'Generating podcast dialogue…',
+    'Synthesizing audio output…',
+  ];
+
+  for (let i = 0; i < steps.length; i++) {
+    await new Promise(r => setTimeout(r, 500));
+    const step = document.createElement('div');
+    step.className = 'trace-step';
+    step.textContent = steps[i];
+    trace.appendChild(step);
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    await fetch('/api/upload', { method: 'POST', body: formData });
+    const res = await fetch('/api/documents');
+    documents = await res.json();
+    renderHistory();
+    if (documents.length > 0) selectDocument(documents[0]);
+  } catch (e) {
+    meta.textContent = 'Error processing document.';
+  }
+
+  input.value = '';
+}
+
+// ─── Playback ───────────────────────────────────────────────────────────────
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+});
+
+audio.addEventListener('ended', () => {
+  document.getElementById('btnPlay').textContent = '▶';
+  document.getElementById('trackStatus').textContent = 'Finished';
+  document.getElementById('progressFill').style.width = '0%';
+});
+
+audio.addEventListener('error', () => {
+  document.getElementById('trackStatus').textContent = 'Audio unavailable';
+});
+
+function togglePlay() {
+  if (audio.paused) {
+    audio.play();
+    document.getElementById('btnPlay').textContent = '⏸';
+    document.getElementById('trackStatus').textContent = 'Playing…';
+  } else {
+    audio.pause();
+    document.getElementById('btnPlay').textContent = '▶';
+    document.getElementById('trackStatus').textContent = 'Paused';
+  }
+}
+
+// ─── Start ──────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

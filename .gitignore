@@ -21,3 +21,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+.env
+__pycache__/
+*.mp3
+pdf_summaries.db
+venv/
+.venv/
