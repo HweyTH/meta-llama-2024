@@ -71,11 +71,6 @@ ELEVENLABS_API_KEY=your_elevenlabs_api_key
 
 ```
 
-| Key | Purpose | Get it at |
-|---|---|---|
-| `GROQ_API_KEY` | LLM inference (summarization + script) | [console.groq.com](https://console.groq.com) |
-| `ELEVENLABS_API_KEY` | Text-to-speech synthesis | [elevenlabs.io](https://elevenlabs.io) |
-
 Both keys are required. The app will exit on startup with a clear error if either is missing.
 
 ### Swapping the model
