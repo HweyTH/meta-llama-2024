@@ -84,18 +84,6 @@ GROQ_MODEL=llama-3.1-8b-instant    # Faster and cheaper, lower quality
 
 ---
 
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | Vanilla HTML / CSS / JS |
-| Backend | Flask (Python) |
-| LLM | LLaMA 3.3 70B via Groq API |
-| TTS | ElevenLabs |
-| Storage | SQLite3 |
-
----
-
 ## Project Structure
 
 ```
