@@ -1,4 +1,4 @@
-# Flashnote AI: Meta LLaMA Hackathon Edition (Legacy)
+# Flashnote (Legacy)
 
 This directory contains the original codebase for **Flashnote**, as submitted to the **Meta LLaMA Hackathon 2024**. It is preserved here "as-is" to represent the project's roots.
 
@@ -22,9 +22,5 @@ The legacy version requires a dedicated environment with dependencies like `Flas
    ```bash
    python legacy/app.py
    ```
-
-> [!NOTE]
-> Some utility files (`config.py`, `utils.py`) referenced in the code are missing from this repository branch, reflecting the state of the original hackathon submission.
-
 ---
-*For the modern, polished Streamlit version, please return to the root directory.*
+*This was a the submitted project to Meta-Llama-2024.*
